@@ -48,3 +48,8 @@ CANToolz supports UDS and ISO-TP.
 WEB GUI Screenshot:
 
 ![](https://4.bp.blogspot.com/-yFfoB__yfhQ/VxZMaaSfY6I/AAAAAAAAAQA/G8p056Vz36AYoZj9RGUKwCrjbkrUWnBeQCLcB/s1600/h1.png)
+
+## A question/comment?
+
++ IRC: #cantoolz @ freenode.net
++ Telegram: https://t.me/CANToolz
