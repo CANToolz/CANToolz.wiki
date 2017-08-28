@@ -8,13 +8,13 @@ Config example:
 
     load_modules = {
         'hw_USBtin':    {'port':'auto', 'debug':1, 'speed':500},  # IO hardware module   
-        'mod_stat':    {'meta_file':'meta.txt',}  # Stats
+        'analyze':    {'meta_file':'meta.txt',}  # Stats
     }
     
     # Now let's describe the logic of this test
     actions = [
         {'hw_USBtin':   {'action': 'read','pipe': 1}},   # Read to PIPE 1
-        {'mod_stat':    {'pipe': 1}}   # collect sniffed packets
+        {'analyze':    {'pipe': 1}}   # collect sniffed packets
     ]
 
 By default all frames will be sniffed in buffer with index 0. But you can switch sniffing to another buffer (will be index 1, then 2 and etc).  
