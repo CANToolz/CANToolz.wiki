@@ -39,9 +39,9 @@ CANToolz supports UDS and ISO-TP.
 
 ## CANToolz modules HELP:
 
-* [mod_stat](https://github.com/CANToolz/CANToolz/wiki/mod_stat)
-* [gen_replay](https://github.com/CANToolz/CANToolz/wiki/gen_replay)
-* [gen_ping](https://github.com/CANToolz/CANToolz/wiki/gen_ping)
+* [analyze](https://github.com/CANToolz/CANToolz/wiki/analyze)
+* [replay](https://github.com/CANToolz/CANToolz/wiki/replay)
+* [ping](https://github.com/CANToolz/CANToolz/wiki/ping)
 * in process to add more docs
 
 
