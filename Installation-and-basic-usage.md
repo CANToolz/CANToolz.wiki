@@ -1,4 +1,4 @@
-# CANToolz
+# Installing CANToolz from GitHub
 
 CANToolz can easily be installed using the `setup.py` script in the root directory of the repository. The installation can be completed with the following commands:
 ```bash
