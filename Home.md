@@ -23,7 +23,7 @@ Here we also collect use-cases and example of CANToolz usage. It can be used by 
 
 4) **Creating OWN modules**:
 
-* [Custom module creation](https://github.com/CANToolz/CANToolz/wiki/Custom-module-creation-(WiP))
+* [Creating a custom module](https://github.com/CANToolz/CANToolz/wiki/Creating-a-custom-module)
 
 ### This framework can be used as:
 * Automated tests framework (on CAN bus)
