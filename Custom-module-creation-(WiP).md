@@ -33,7 +33,7 @@ In our case, our custom module will be located under `cantoolz/modules/`.
 
 # Module skeleton
 
-A CANToolz module has to follow a few rules to work properly. Each rule will be explained in this tutorial.
+A CANToolz module **must** follow a few rules to work properly. Each rule will be explained in this tutorial.
 
 ## Naming convention
 
@@ -64,7 +64,9 @@ class tamper(CANModule):
 
 ```
 
-The module has several class attributes to provide metadata information to the user. For instance we **may** specify a name for our module by overriding the `name` class attribute. We **may** specify a help message with information about the module parameters by overriding the `help` class attribute.
+The module has several class attributes to provide metadata information to the user. For instance we **may**:
+- specify a name for our module by overriding the `name` class attribute
+- specify a help message with information about the module parameters by overriding the `help` class attribute.
 
 ## Module methods
 
@@ -72,12 +74,14 @@ CANToolz modules have several special functions that will be called by the engin
 
 ### `do_init`
 
-First, let's implement the special function `do_init` to force our module to be inactive by default. As such, we will have to manual start the module to start tampering CAN messages. By default, CANToolz modules are active.
+The `do_init` special method is called when CANToolz loads the module and instantiate the class. It **can** be used to register commands, set default values, etc.
+
+By default, CANToolz modules are active and will start doing their business when we start CANToolz. In our case, it might be better to disable the tamper module by default to only perform tampering when we decide to. To do that, we will use the `_active` class attribute.
 
 In addition, we will implement one module command:
-+ `cmd_tamper`, which will allow us to configure the CAN message we should tamper and the new value of the message once tampered
++ `cmd_tamper`, which will allow us to configure the CAN message data we want to modify and its new value once tampered
 
-By default, CANToolz modules implement two module commands, `get_status` and `do_activate` that respectively returns the status of the module and activate/deactivate the module.
+Module commands **must** be added to the class attribute `_cmdList`, where the key represents the command to type in the CLI for instance. The command callback function **must** accepts two arguments, where the second one is the one specified by the user (via the web UI for instance).
 
 ```python
 from cantoolz.module import CANModule, Command
@@ -108,15 +112,15 @@ class tamper(CANModule):
         return 'New tampering configuration {}: {}'.format(old_value, new_value)
 ```
 
-Module commands **must** be added to the class attribute `_cmdList`, where the key represents the command to type in the CLI for instance. The command callback function **must** accepts two arguments, where the second one is the one specified by the user (via the web UI for instance).
+By default, `CANModule` implements two module commands, `get_status` and `do_activate`, which respectively returns the status of the module and activate/deactivate the module.
 
 ### `do_start`
 
-The `do_start` special method is called just before starting data processing. It can be used by an I/O hardware module to open the communication channel for instance. In our case, we do not need to implement it.
+The `do_start` special method is called just before starting data processing. It can be used by an I/O hardware module to open the serial bus for instance. In our case, we do not need to implement it.
 
 ### `do_effect`
 
-The `do_effect` special method is called during the data processing phase. Since our module will tamper the data on the bus, we will implement it. For our purpose, we will read CAN messages being sent on the bus and check their data. If the data matches `_old_value`, then will will modify its value with `_new_data` and send it back to the bus.
+The `do_effect` special method is called during the data processing phase. Since our module will tamper the data on the bus, we will implement it. For our purpose, we will read CAN messages being sent on the bus and check their data. If the data matches `_old_value`, then it will modify its value with `_new_data` and send it back to the bus.
 
 ```python
 class tamper(CANModule):
@@ -129,21 +133,21 @@ class tamper(CANModule):
         :param cantoolz.can.CANSploitMessage can: The CAN message in the pipe.
         :param dict args: The action arguments as configured in the configuration file.
 
-
-        :returns: str -- CAN message after effect has been applied.
+        :return: CAN message after effect has been applied.
+        :rtype: cantoolz.can.CANSploitMessage
         """
         if can.CANData:  # The CAN message contains data
             if self._old_value in can.CANFrame.frame_raw_data:
-                # Tamper with the CAN message by replacing the original value with our.
+                # Tamper with the CAN message by replacing the original value with ours.
                 can.CANFrame.frame_raw_data = can.CANFrame.frame_raw_data.replace(self._old_value, self._new_value)
         return can
 ```
 
-The special function `do_effect` **must** return a `cansploit.can.CANSploitMessage` to allow further processing by the other modules.
+The special function `do_effect` **must** return a `cansploit.can.CANSploitMessage` to allow the other modules to perform their actions.
 
 ### `do_stop`
 
-The `do_stop` special method is called just after finishing data processing. It can be used by an I/O hardware module to close the communication channel for instance. In our case, we do not need to implement it.
+The `do_stop` special method is called just after finishing the data processing phase. It can be used by an I/O hardware module to close the communication channel for instance. In our case, we do not need to implement it.
 
 ### `do_exit`
 
@@ -194,13 +198,13 @@ class tamper(CANModule):
 
         :param cantoolz.can.CANSploitMessage can: The CAN message in the pipe.
         :param dict args: The action arguments as configured in the configuration file.
-
-
-        :returns: str -- CAN message after effect has been applied.
+        
+        :return: CAN message after effect has been applied.
+        :rtype: cantoolz.can.CANSploitMessage
         """
         if can.CANData:  # The CAN message contains data
             if self._old_value in can.CANFrame.frame_raw_data:
-                # Tamper with the CAN message by replacing the original value with our.
+                # Tamper with the CAN message by replacing the original value with ours.
                 can.CANFrame.frame_raw_data = can.CANFrame.frame_raw_data.replace(self._old_value, self._new_value)
         return can
 ```
@@ -212,7 +216,7 @@ $ python setup.py install
 
 # CANToolz configuration file
 
-Now that our module has been created, we will create a configuration file that will use it. We will configure a custom scenario to test if our custom module works as intended, such as:
+Now that our module has been created, we will create a configuration file to describe a scenario using it. We will configure a custom scenario to test if our custom module works as intended, with a pipe such as:
 ```text
 [ io/fakeIO ] -- (generate CAN message) --> [ tamper ] -- (tampered CAN message) --> [ analyze ]
 ```
@@ -222,7 +226,7 @@ We **can** create the configuration file wherever we want. To keep things easy, 
 $ touch examples/can_tamper.y
 ```
 
-We first **must** describe the modules with their configuration that our scenario will need in the `modules` dictionary:
+First we **must** describe the modules used by our scenario, with their configuration, in the `modules` dictionary:
 ```python
 modules = {
     'io/hw_fakeIO': {},
@@ -231,9 +235,9 @@ modules = {
 }
 ```
 
-In this configuration, we changed the default `old_value` from `11111111` to `12121212`
+In this configuration, we changed the default `old_value` from `11111111` to `12121212` for our tamper module.
 
-Then we **must** explain the scenario by writing the actions that CANToolz must follow in the `actions` list:
+Then, we **must** describe the scenario by writing the actions that CANToolz must follow in the `actions` list:
 ```python
 modules = {
     'io/hw_fakeIO': {},
@@ -252,7 +256,7 @@ actions = [
 
 ## Using the CLI
 
-We can now test our custom module with our custom scenario using the following command (make sure to run `python setup.py install` before trying to use the custom module):
+We can now test our custom module with our test scenario using the following command (make sure to run `python setup.py install` before trying to use the custom module):
 ```bash
 $ cantoolz -g c -c examples/can_tamper.py
 
