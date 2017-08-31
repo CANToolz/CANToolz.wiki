@@ -81,7 +81,7 @@ By default, CANToolz modules are active and will start doing their business when
 In addition, we will implement one module command:
 + `cmd_tamper`, which will allow us to configure the CAN message data we want to modify and its new value once tampered
 
-Module commands **must** be added to the class attribute `_cmdList`, where the key represents the command to type in the CLI for instance. The command callback function **must** accepts two arguments, where the second one is the one specified by the user (via the web UI for instance).
+Module commands **must** be added to the class attribute `commands`, where the key represents the command to type in the CLI for instance. The command callback function **must** accepts two arguments, where the second one is the one specified by the user (via the web UI for instance).
 
 ```python
 from cantoolz.module import CANModule, Command
@@ -96,7 +96,7 @@ class tamper(CANModule):
         self._active = False  # Module deactivated by default.
         self._old_value = params.get('old_value', '11111111').encode('utf-8')
         self._new_value = params.get('new_value', '42424242').encode('utf-8')
-        self._cmdList['tamper'] = Command('Tamper configuration', 1, '<target data> <new data>', self.cmd_tamper, True)
+        self.commands['tamper'] = Command('Tamper configuration', 1, '<target data> <new data>', self.cmd_tamper, True)
         return 0
 
     def cmd_tamper(self, def_in, args):
@@ -178,7 +178,7 @@ class tamper(CANModule):
         self._active = False  # Module deactivated by default.
         self._old_value = params.get('old_value', '11111111').encode('utf-8')
         self._new_value = params.get('new_value', '42424242').encode('utf-8')
-        self._cmdList['tamper'] = Command('Tamper configuration', 1, '<target data> <new data>', self.cmd_tamper, True)
+        self.commands['tamper'] = Command('Tamper configuration', 1, '<target data> <new data>', self.cmd_tamper, True)
         return 0
 
     def cmd_tamper(self, def_in, args):
