@@ -243,7 +243,7 @@ actions = [
 
 We can see that our custom module is now available in CANToolz:
 ```bash
-cantoolz --list-modules       
+$ cantoolz --list-modules       
 
 
    _____          _   _ _______          _
