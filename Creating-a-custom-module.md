@@ -2,47 +2,27 @@
 
 In this tutorial, we will be creating a custom CANToolz module that will sniff a CAN message from the bus and replace its value if it matches a specific payload. After replacing the value, the module will send the modified CAN message back to the bus.
 
-# Development environment
+There are two custom locations where we **MAY** create our custom module:
+1. In any directory that we will specify to CANToolz via the option `--modules` (or `-m`)
+2. In our `~/.cantoolz/modules` user dotfile directory
 
-In order to create our own custom module, we first clone the project repository:
-```bash
-$ git clone https://github.com/CANToolz/CANToolz.git
-$ cd CANToolz
-```
+CANToolz modules related to I/O operations (such as supporting hardware devices) **SHOULD** be placed under an `io` sub-directory (e.g. `modules/io/`). CANToolz modules related to CANToolz's virtual car **SHOULD** be placed under a `vircar` sub-directory (e.g. `modules/vircar/`).
 
-All modules already existing can be found in the `cantoolz/modules/` directory:
-```bash
-$ ls -l cantoolz/modules/
-ls -l cantoolz/modules/
-total 216
--rw-r--r--   1 depierre  depierre      0 Aug 26 17:55 __init__.py
--rw-r--r--   1 depierre  depierre  66622 Aug 28 13:35 analyze.py
--rw-r--r--   1 depierre  depierre   4591 Aug 29 07:00 can_control.py
--rw-r--r--   1 depierre  depierre   3077 Aug 28 13:35 firewall.py
--rw-r--r--   1 depierre  depierre   4275 Aug 29 07:01 fuzz.py
-drwxr-xr-x  11 depierre  depierre    374 Aug 29 07:01 io/
--rw-r--r--   1 depierre  depierre   5499 Aug 28 13:35 ping.py
--rw-r--r--   1 depierre  depierre    996 Aug 28 13:23 pipe_switch.py
--rw-r--r--   1 depierre  depierre   5418 Aug 29 07:01 replay.py
-drwxr-xr-x  16 depierre  depierre    544 Aug 28 13:35 vircar/
-```
-
-Our new custom module **must** be located in the `cantoolz/modules/` directory. CANToolz modules related to I/O operations (such as supporting hardware devices) **should** be placed under the `cantoolz/modules/io/`. CANToolz modules related to CANToolz's virtual car **should** be placed under `cantoolz/modules/vircar/`.
-
-In our case, our custom module will be located under `cantoolz/modules/`.
+In our case, our custom module will be located under `~/.cantoolz/modules/`.
 
 # Module skeleton
 
-A CANToolz module **must** follow a few rules to work properly. Each rule will be explained in this tutorial.
+A CANToolz module **MUST** follow a few rules to work properly. Each rule will be explained in this tutorial.
 
 ## Naming convention
 
-We **must** create our file under `cantoolz/modules/` and **should** name it with a verb describing its purpose. In our case, we will create a file named `tamper.py`, since its purpose is to replace a specific CAN message with another message:
+We create our file under `~/cantoolz/modules/` and **SHOULD** name it with a verb describing its purpose. In our case, we will create a file named `tamper.py`, since its purpose is to replace a specific CAN message with another message:
 ```bash
-$ touch cantoolz/modules/tamper.py
+$ mkdir -p ~/.cantoolz/modules
+$ touch ~/.cantoolz/modules/tamper.py
 ```
 
-The file **must** implement a class inheriting from `cantoolz.module.CANModule`. The new class **must** be have the same name as the file:
+The file **MUST** implement a class inheriting from `cantoolz.module.CANModule`. The new class **MUST** be have the same name as the file:
 ```python
 from cantoolz.module import CANModule
 
@@ -64,24 +44,25 @@ class tamper(CANModule):
 
 ```
 
-The module has several class attributes to provide metadata information to the user. For instance we **may**:
+The module has several class attributes to provide metadata information to the user. For instance we **MAY**:
 - specify a name for our module by overriding the `name` class attribute
-- specify a help message with information about the module parameters by overriding the `help` class attribute.
+- specify a help message with information about the module parameters by overriding the `help` class attribute
+- specify a version number by overriding the `version` class attribute
 
 ## Module methods
 
-CANToolz modules have several special functions that will be called by the engine. Our custom module **may** implement each of them. If those special functions are not overridden, the ones from the `CANModule` class will be called instead, which do nothing but pass.
+CANToolz modules have several special functions that will be called by the engine. Our custom module **MAY** implement each of them. If those special functions are not overridden, the ones from the `CANModule` class will be called instead (which do nothing by default).
 
 ### `do_init`
 
-The `do_init` special method is called when CANToolz loads the module and instantiate the class. It **can** be used to register commands, set default values, etc.
+The `do_init` special method is called when CANToolz loads the module and instantiate the class. It can be used to register commands, set default values, etc.
 
 By default, CANToolz modules are active and will start doing their business when we start CANToolz. In our case, it might be better to disable the tamper module by default to only perform tampering when we decide to. To do that, we will use the `_active` class attribute.
 
 In addition, we will implement one module command:
 + `cmd_tamper`, which will allow us to configure the CAN message data we want to modify and its new value once tampered
 
-Module commands **must** be added to the class attribute `commands`, where the key represents the command to type in the CLI for instance. The command callback function **must** accepts two arguments, where the second one is the one specified by the user (via the web UI for instance).
+Module commands **MUST** be added to the class attribute `commands`, where the key represents the command to type in the CLI for instance. The command callback function **MUST** accepts two arguments, where the second one is the one specified by the user (via the web UI for instance).
 
 ```python
 from cantoolz.module import CANModule, Command
@@ -153,7 +134,7 @@ The `do_stop` special method is called just after finishing the data processing 
 
 The `do_exit` special method is called when CANToolz is exiting. It can be used by an I/O hardware module to close the serial bus for instance. In our case, we do not need to implement it.
 
-All put together, we have created the following custom module:
+Everything put together, we have the following custom module:
 ```python
 from cantoolz.module import CANModule, Command
 
@@ -198,7 +179,7 @@ class tamper(CANModule):
 
         :param cantoolz.can.CANSploitMessage can: The CAN message in the pipe.
         :param dict args: The action arguments as configured in the configuration file.
-        
+
         :return: CAN message after effect has been applied.
         :rtype: cantoolz.can.CANSploitMessage
         """
@@ -209,11 +190,6 @@ class tamper(CANModule):
         return can
 ```
 
-The module can be included in CANToolz by running the following command:
-```bash
-$ python setup.py install
-```
-
 # CANToolz configuration file
 
 Now that our module has been created, we will create a configuration file to describe a scenario using it. We will configure a custom scenario to test if our custom module works as intended, with a pipe such as:
@@ -221,12 +197,12 @@ Now that our module has been created, we will create a configuration file to des
 [ io/fakeIO ] -- (generate CAN message) --> [ tamper ] -- (tampered CAN message) --> [ analyze ]
 ```
 
-We **can** create the configuration file wherever we want. To keep things easy, we will create ours in the `examples/` directory:
+We can create the configuration file wherever we want. To keep things easy, we will create ours in the current directory:
 ```bash
-$ touch examples/can_tamper.y
+$ touch can_tamper.y
 ```
 
-First we **must** describe the modules used by our scenario, with their configuration, in the `modules` dictionary:
+First we **MUST** list the modules used by our scenario in the `modules` dictionary, with their configuration:
 ```python
 modules = {
     'io/hw_fakeIO': {},
@@ -237,7 +213,16 @@ modules = {
 
 In this configuration, we changed the default `old_value` from `11111111` to `12121212` for our tamper module.
 
-Then, we **must** describe the scenario by writing the actions that CANToolz must follow in the `actions` list:
+Then, we **MUST** describe the scenario by writing the actions that CANToolz must follow in the `actions` list:
+```python
+actions = [
+    {'hw_fakeIO': {'action': 'write'}},
+    {'tamper': {}},
+    {'analyze': {}}
+]
+```
+
+Everything put together, we have the following scenario configuration:
 ```python
 modules = {
     'io/hw_fakeIO': {},
@@ -256,9 +241,31 @@ actions = [
 
 ## Using the CLI
 
-We can now test our custom module with our test scenario using the following command (make sure to run `python setup.py install` before trying to use the custom module):
+We can see that our custom module is now available in CANToolz:
 ```bash
-$ cantoolz -g c -c examples/can_tamper.py
+cantoolz --list-modules       
+
+
+   _____          _   _ _______          _
+  / ____|   /\   | \ | |__   __|        | |
+ | |       /  \  |  \| |  | | ___   ___ | |____
+ | |      / /\ \ | . ` |  | |/ _ \ / _ \| |_  /
+ | |____ / ____ \| |\  |  | | (_) | (_) | |/ /
+  \_____/_/    \_\_| \_|  |_|\___/ \___/|_/___|
+
+
+
+List of available modules (total 27):
+	. . .
+	replay               - Replay module (from: /usr/local/lib/python3.6/site-packages/CANToolz-3.6.1-py3.6.egg/cantoolz/modules)
+	tamper               - Tamper custom module (from: /home/depierre/.cantoolz/modules)
+	io/hw_CAN232         - CAN232 Serial LAWICEL (from: /usr/local/lib/python3.6/site-packages/CANToolz-3.6.1-py3.6.egg/cantoolz/modules/io)
+	. . .
+```
+
+We can now test our custom module with our test scenario using the following command:
+```bash
+$ cantoolz -g c -c can_tamper.py
 
 
    _____          _   _ _______          _
@@ -273,17 +280,19 @@ $ cantoolz -g c -c examples/can_tamper.py
 CANToolz prompt.   Type help or ? to list commands.
 
 >> view
-Loaded queue of modules: 
+Loaded queue of actions (total 3):
 
-(0)	-	hw_fakeIO		{'action': 'write', 'pipe': 1}		Enabled: True
-		||	
-		||	
-		\/	
-(1)	-	tamper			{'pipe': 1}		Enabled: False
-		||	
-		||	
-		\/	
-(2)	-	analyze		{'action': 'read', 'pipe': 1}		Enabled: True
+ID            Module        Parameters                        Active        
+--------------------------------------------------------------------
+(0)           hw_fakeIO     {'action': 'write', 'pipe': 1}    True          
+              ||                                                            
+              ||                                                            
+              \/                                                            
+(1)           tamper        {'pipe': 1}                       False         
+              ||                                                            
+              ||                                                            
+              \/                                                            
+(2)           analyze       {'pipe': 1}                       True 
 ```
 
 Let's start the scenario, send a CAN message with `hw_fakeIO` and check that it has been properly received by `analyze`:
