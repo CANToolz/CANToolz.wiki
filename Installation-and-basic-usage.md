@@ -1,13 +1,20 @@
 # Installing CANToolz from GitHub
 
-CANToolz can easily be installed using the `setup.py` script in the root directory of the repository. The installation can be completed with the following commands:
+>CANToolz uses Python 3. Make sure your Python version is compatible.
+>If you wish to use Python 2, you can still download the 2-year old release for Python 2.7: https://github.com/eik00d/CANToolz/tree/Python_2.7_last_release
+
+## Unix/Mac
+
+1. Clone the repository from GitHub
 ```bash
 $ git clone https://github.com/CANToolz/CANToolz.git
 $ cd CANToolz
-$ python setup.py install
 ```
-
-The installation script creates a `cantoolz` command alias that can be used to start CANToolz from anywhere in your terminal:
+2. Run the `setup.py` script
+```bash
+$ python3 setup.py install
+```
+3. Run `cantoolz`
 ```bash
 $ cantoolz -h
 usage: cantoolz [options]
@@ -19,6 +26,57 @@ optional arguments:
   --gui GUI, -g GUI     GUI mode, c - console or w - web
   --host HOST           Host for the web interface
   --port PORT, -p PORT  Port for web interface
+```
+
+## Windows
+
+1. Make sure to install Python 3: https://www.python.org/downloads/
+```winbatch
+C:\Users\win>python -V
+Python 3.6.0
+```
+
+2. We recommend installing `pip` for easy dependency-management: https://pip.pypa.io/en/stable/installing/
+```winbatch
+C:\Users\win7re>python get-pip.py
+Requirement already up-to-date: pip in c:\users\win\appdata\local\programs\python\python36\lib\site-packages
+Collecting wheel
+  Downloading wheel-0.30.0-py2.py3-none-any.whl (49kB)
+    100% |████████████████████████████████| 51kB 819kB/s
+Installing collected packages: wheel
+Successfully installed wheel-0.30.0
+```
+3. You might need to download Microsoft Visual C++ for `pip` to successfully install `numpy`, one of CANToolz' dependency (might require a restart): http://landinghub.visualstudio.com/visual-cpp-build-tools
+4. If `git` is not available on your system, you can download the ZIP archive from the release page: https://github.com/CANToolz/CANToolz/releases
+5. Once the repository is cloned or the archive is extracted, run the `setup.py` script as follow:
+```winbatch
+C:\Users\win\CANToolz>python setup.py install
+# [ . . . ]
+Adding CANToolz 3.7.0 to easy-install.pth file
+Installing cantoolz-script.py script to C:\Users\win\AppData\Local\Programs\Python\Python36\Scripts
+Installing cantoolz.exe script to C:\Users\win\AppData\Local\Programs\Python\Python36\Scripts
+# [ . . . ]
+
+Using c:\users\win\appdata\local\programs\python\python36\lib\site-packages\bitstring-3.1.5-py3.6.egg
+Finished processing dependencies for CANToolz==3.7.0
+```
+6. If necessary, update your `PATH` environment variable to include the Python `Scripts` folder. Using the example above, you would need to add `C:\Users\win\AppData\Local\Programs\Python\Python36\Scripts`
+7. Run `cantoolz`
+```winbatch
+C:\Users\win\CANToolz>cantoolz -h
+usage: cantoolz [options]
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --config CONFIG, -c CONFIG
+                        Load config from file
+  --modules MODULES, -m MODULES
+                        Path to custom modules
+  --list-modules        List all available modules
+  --gui GUI, -g GUI     GUI mode, c - console or w - web
+  --host HOST           Host for the web interface
+  --port PORT, -p PORT  Port for web interface
+  --log LOGLEVEL        Log level (debug, info, warning, error, critical)
 ```
 
 # Configuration
