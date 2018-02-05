@@ -38,7 +38,7 @@ cmd: **a**
 parameter 1: `<UDS|ISO|FRAG|ALL(defaut)>`
 
 * UDS  - Detect UDS sessions
-* ISO  - Detect CAN trffic in ISO TP format
+* ISO  - Detect CAN traffic in ISO-TP format
 * FRAG - Detect loops with counter/index in first byte.
 
 parameter 2: `[buffer index]`
